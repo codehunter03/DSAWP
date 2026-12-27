@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>C++ STL memory sheet</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#110b30);--ink:light-dark(#160f3d,#f1eeff);--soft:light-dark(#574f80,#b9b1e0);--line:light-dark(#dcd8ee,#372d6b);--card:light-dark(#f6f4fd,#1b1346);
+--deep:#1d1466;--k:#160f3d;--seq:#ff7a66;--ada:#ffcf33;--ord:#5cc3ff;--has:#ff8fc7;--uti:#5fe0b5;
+--by:light-dark(#ffcf33,#3b2d00);--bb:light-dark(#bfe6ff,#0b2f4a);--bp:light-dark(#ffd3e8,#46102f);--bm:light-dark(#b5f3dc,#063d2d);
+--g1:light-dark(#0b7a53,#5fe0b5);--g2:light-dark(#8a5a00,#ffcf33);--g3:light-dark(#c22a14,#ff9a8a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,5vw,64px) max(4vw,16px)}.in{max-width:1200px;margin:auto}
+h1,h2,h3,h4,p{margin:0}h1{font-size:clamp(32px,6vw,52px);line-height:1.05;font-weight:800}h2{font-size:clamp(28px,4.5vw,40px);line-height:1.1;font-weight:800}h3{font-size:22px;line-height:1.2;font-weight:800}h4{font-size:16px;font-weight:600}
+p{max-width:68ch}.lead{margin-top:10px}code,pre,.m{font-family:"JetBrains Mono",ui-monospace,monospace}code{overflow-wrap:anywhere;font-size:.92em}
+.scroll{overflow-x:auto}pre{overflow-x:auto;margin:0;background:var(--deep);color:#f1eeff;padding:16px;font-size:13.5px;line-height:1.6;border-radius:0 0 12px 12px;tab-size:4}
+pre i{font-style:normal;color:#a89fe0}pre b{font-weight:400;color:#ffcf33}pre u{text-decoration:none;color:#ff8fc7}pre s{text-decoration:none;color:#5fe0b5}
+button,input{font:inherit;color:inherit;min-height:44px;border-radius:10px}button{cursor:pointer;border:0;padding:8px 16px;font-weight:600;background:var(--deep);color:#fff}
+:focus-visible{outline:3px solid #ff4fa3;outline-offset:2px}a{color:inherit}
+.c1{color:var(--g1)}.c2{color:var(--g2)}.c3{color:var(--g3)}.c1,.c2,.c3{font-weight:700;font-family:"JetBrains Mono",monospace;font-size:13px;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.hero{background:var(--deep);color:#fff}.hero p{color:#d5cffa}
+#pt{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:28px}
+#pt a{background:var(--f);color:var(--k);text-decoration:none;border-radius:10px;padding:10px;min-height:132px;display:flex;flex-direction:column;transition:transform .15s}
+#pt a:hover{transform:translateY(-4px)}#pt b{font-size:34px;line-height:1.05;font-weight:800}#pt span{font-size:13px;line-height:1.25;font-weight:600}#pt em{font-style:normal;font-size:13px;line-height:1.25;margin-top:auto;padding-top:6px}
+.fam{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:18px;font-size:14px}.fam span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--f);margin-right:7px}
+nav{display:flex;gap:8px;margin-top:22px;padding-bottom:4px}nav a{flex:none;border:2px solid #6f64c4;border-radius:10px;padding:9px 14px;text-decoration:none;font-weight:600;font-size:14px;color:#fff}
+@media(max-width:640px){#pt{grid-template-columns:repeat(3,minmax(0,1fr))}#pt a{min-height:118px}}
+</style>
+<header class="band hero"><div class="in">
+<h1>C++ STL memory sheet</h1>
+<p class="lead">Every STL container next to a thing you already know. Tap a tile to open it.</p>
+<div id="pt"></div>
+<div class="fam" id="fam"></div>
+<nav class="scroll" aria-label="Sections"><a href="#choose">Choose one</a><a href="#compare">Compare</a><a href="#all">All containers</a><a href="#bigo">Time and space</a><a href="#solved">Solved questions</a><a href="#algo">Algorithms</a><a href="#quiz">Test me</a></nav>
+</div></header>
+
+<style>
+.choose{background:var(--by)}#need{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;margin-top:24px}
+#need a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:11px 0;border-top:2px solid color-mix(in srgb,var(--ink) 22%,transparent);text-decoration:none}
+#need b{background:var(--f);color:var(--k);border:2px solid var(--k);border-radius:8px;padding:4px 10px;font-size:14px;overflow-wrap:anywhere}
+@media(max-width:760px){#need{grid-template-columns:minmax(0,1fr)}#need b{max-width:42vw}}
+</style>
+<section class="band choose" id="choose"><div class="in">
+<h2>What do you need to do most often?</h2>
+<p class="lead">Do not start from the container. Start from the action that repeats, then read across. If nothing here fits, use vector.</p>
+<div id="need"></div>
+</div></section>
+
+<style>
+#cmp{border-collapse:collapse;width:100%;min-width:640px;margin-top:20px}#cmp th{text-align:left;font-size:14px;padding:8px 10px;font-weight:600;vertical-align:bottom}#cmp td{padding:9px 10px;border-top:1px solid var(--line)}#cmp td:first-child{font-weight:600;font-size:14px}#cmp td:first-child::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--f);margin-right:8px}
+.note{font-size:14px;color:var(--soft);margin-top:14px}
+</style>
+<section class="band" id="compare"><div class="in">
+<h2>All costs side by side</h2>
+<p class="lead"><span class="c1">Green</span> is fast at any size. <span class="c2">Yellow</span> grows very slowly. <span class="c3">Red</span> grows with your data.</p>
+<div class="scroll"><table id="cmp"><thead><tr><th>Container</th><th>Read by index</th><th>Add or remove at front</th><th>In the middle*</th><th>At the end</th><th>Find a value</th><th>Order kept</th></tr></thead><tbody></tbody></table></div>
+<p class="note">* You already hold an iterator to the place. Reaching that place in a list costs O(n) first. “amortised” means a few adds are slow but the average is constant. “average” means it depends on a good hash.</p>
+</div></section>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 26px}.tools input{flex:1 1 240px;border:2px solid var(--line);background:var(--bg);padding:8px 14px;font-size:16px}
+.ds{border-radius:16px;background:var(--card);margin-bottom:28px;overflow:hidden;scroll-margin-top:12px}
+.hd{background:var(--f);color:var(--k);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:12px 28px;padding:20px;align-items:center}
+.hd h3{font-size:clamp(24px,4vw,32px);overflow-wrap:anywhere}.hd small{font-size:14px;font-weight:600}.hd svg{width:100%;height:auto;display:block}
+.bd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;padding:20px}.bd p{margin-bottom:12px}.bd p strong{display:block;font-size:14px;color:var(--soft);font-weight:600}
+.cap{display:flex;justify-content:space-between;align-items:center;background:var(--deep);color:#d5cffa;border-radius:12px 12px 0 0;padding:4px 6px 4px 16px;font-size:13px;border-bottom:1px solid #3a2f96;margin-top:6px}.cap button{background:none;font-size:13px;padding:6px 12px}
+.out{margin-top:8px;font-size:13.5px;white-space:pre-wrap;overflow-wrap:anywhere;border:2px dashed var(--line);border-radius:10px;padding:8px 12px}.out span{color:var(--soft);font-family:Lexend,sans-serif}
+.ops h4{margin:14px 0 2px;background:var(--f);color:var(--k);display:inline-block;border-radius:6px;padding:1px 10px;font-size:14px}.ops h4:first-child{margin-top:0}
+.op{display:grid;grid-template-columns:minmax(0,13.5em) minmax(0,1fr) auto;gap:4px 12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.4;align-items:baseline}.op code{font-weight:700;font-size:13px}.op.hit{background:color-mix(in srgb,var(--f) 35%,transparent)}
+.op .t{min-width:3em;text-align:right}.hide .op .t:not(.open){background:var(--ink);color:transparent;border-radius:6px;cursor:pointer}
+.also{font-size:13px;color:var(--soft);margin-top:12px;overflow-wrap:anywhere}
+@media(max-width:860px){.bd{grid-template-columns:minmax(0,1fr)}.hd{grid-template-columns:minmax(0,1fr)}.hd svg{max-width:400px}}
+@media(max-width:600px){.op{grid-template-columns:minmax(0,1fr) auto}.op>span:nth-child(2){grid-row:2;grid-column:1/-1;color:var(--soft)}.bd,.hd{padding:16px}}
+</style>
+<section class="band" id="all" style="padding-top:0"><div class="in">
+<h2>Every container, with all its operations</h2>
+<p class="lead">Each example runs as it is inside <code>main()</code> with <code>#include &lt;bits/stdc++.h&gt;</code> and <code>using namespace std;</code>. Compile with C++17 or later. Rows marked C++20 need that version.</p>
+<div class="tools"><input id="q" type="search" placeholder="Search a container or method, e.g. push_back" aria-label="Search a container or method"><button id="hideb" aria-pressed="false">Hide the costs and test me</button></div>
+<div id="cards"></div><p id="nores" hidden>No container has that method. Try a shorter word.</p>
+</div></section>
+
+<style>
+.bigo{background:var(--bb)}.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 44px;margin-top:34px;padding-top:26px;border-top:2px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+.duo p{margin-top:8px}.res{font-size:26px;font-weight:800;margin-top:12px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:24px}.steps b{display:block;font-size:18px;font-weight:800;line-height:1.25;margin-bottom:4px}.steps code{display:block;margin-top:6px}
+#slots{display:grid;grid-template-columns:repeat(auto-fill,34px);gap:5px;min-height:112px;align-content:start}#slots i{height:34px;border-radius:7px;border:2px dashed var(--ink);font:600 13px/30px Lexend;text-align:center}#slots .on{background:var(--seq);color:var(--k);border:2px solid var(--k)}
+#say{min-height:3.2em}#cost{display:flex;align-items:flex-end;gap:3px;height:110px;border-bottom:2px solid var(--ink);margin-top:14px}#cost i{flex:1;max-width:26px;background:var(--ink);border-radius:3px 3px 0 0}#cost .big{background:light-dark(#c22a14,#ff7a66)}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;align-items:center;margin-top:7px;font-size:14px}.row div{display:flex;align-items:center;gap:8px}.row i{display:block;height:24px;background:var(--ink);border-radius:4px;flex:0 0 auto}.btns{display:flex;gap:8px;margin-top:12px}
+.dots{display:grid;grid-template-columns:repeat(6,minmax(0,44px));gap:5px;font-size:14px;text-align:center;font-weight:600}.dots i{height:36px;border-radius:7px;font-style:normal;line-height:36px}.dots .y{background:var(--has);color:var(--k)}
+@media(max-width:760px){.duo{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band bigo" id="bigo"><div class="in">
+<h2>How time and space costs are worked out</h2>
+<p class="lead">Big-O answers one question: if the data becomes 10 times bigger, how much more work is there? You count the steps, then keep only the part that grows fastest.</p>
+<div class="steps">
+<div><b>One after another: add</b>Read n, then print n.<code>n + n = 2n → O(n)</code></div>
+<div><b>Loop inside loop: multiply</b>For each of n, do n steps.<code>n × n → O(n²)</code></div>
+<div><b>Cut in half each time: log</b>Half, half, half… until 1.<code>→ O(log n)</code></div>
+<div><b>Clean up the answer</b>Drop constants and small parts.<code>3n² + 5n + 9 → O(n²)</code></div>
+</div>
+
+<div class="duo"><div><h3>Halving: why find in a set is O(log n)</h3>
+<p>Open a sorted list of 16 names in the middle. Is your name before or after? Throw away the other half. Repeat.</p>
+<p>16 → 8 → 4 → 2 → 1 is 4 cuts, because 2 × 2 × 2 × 2 = 16. So cuts = log₂(n). For 1,000,000 names it is only about 20 cuts.</p><div class="res">O(log n)</div></div>
+<div id="half"></div></div>
+
+<div class="duo"><div><h3>Two loops: why checking all pairs is O(n²)</h3>
+<p>5 friends each shake hands once with every other friend. The first shakes 4 hands, the next 3 new ones, then 2, then 1.</p>
+<p>4 + 3 + 2 + 1 = 10, which is 5 × 4 ÷ 2. For n friends it is n(n − 1) ÷ 2 = n²/2 − n/2. Drop the ½ and the smaller part.</p><div class="res">O(n²)</div></div>
+<div class="dots" id="dots" aria-label="Table of 10 handshakes between 5 friends"></div></div>
+
+<div class="duo"><div><h3>Why push_back is O(1), even though it sometimes moves everything</h3>
+<p>Press the button. Most pushes are 1 step. When the block is full, the vector takes a block twice as big and moves the old items first.</p>
+<p>For 16 pushes: 16 writes, plus moves of 1 + 2 + 4 + 8 = 15. Total 31, so under 2 steps per push. The moves always add up to less than 2n, so the average stays constant. That is “amortised O(1)”.</p>
+<div class="res">O(1) amortised</div><p style="font-size:14px">Doubling is what g++ and clang do. MSVC grows by 1.5 times, and the result is still O(1) amortised.</p></div>
+<div><div id="slots"></div><p id="say" role="status"></p><div id="cost" aria-hidden="true"></div><p style="font-size:14px">Steps used by each push. The tall bars are the moves.</p><div class="btns"><button id="push">push_back</button><button id="again">Start again</button></div></div></div>
+
+<div class="duo"><div><h3>Why a hash is O(1) on average and O(n) at worst</h3>
+<p>Step 1: compute the bucket from the key. That is 1 step, whatever the size. Step 2: look through the few items in that bucket.</p>
+<p>With n items in b buckets, a bucket holds n ÷ b items on average. The STL adds buckets to keep n ÷ b at 1 or less, so the work is about 1 + 1.</p>
+<p>If every key falls in the same bucket, you walk through all n. That is the worst case.</p><div class="res">O(1) average, O(n) worst</div></div>
+<div><svg viewBox="-2 0 404 215" style="width:100%" id="hs" role="img" aria-label="Good hash spreads four keys over buckets, bad hash puts all in one bucket"></svg></div></div>
+
+<div class="duo"><div><h3>Space: count what one item really costs</h3>
+<p>An int is 4 bytes, so 1,000 ints need 4,000 bytes. Everything above that is the price of the structure.</p>
+<p>A list node = previous pointer 8 + next pointer 8 + int 4 + padding 4 = 24 bytes. A set node = 3 pointers 24 + colour 4 + padding 4 + int 4 + padding 4 = 40 bytes.</p>
+<p>All of them are O(n), because bytes per item stay constant. But 40n and 4n are very different in a real program.</p><div class="res">O(n), with different constants</div>
+<p><strong>Extra space</strong> is what your algorithm adds on top of the input. Swapping two values: O(1). Copying the input: O(n). Recursion counts too: d calls deep uses O(d) stack.</p></div>
+<div><h4>Bytes for 1,000 ints</h4><div id="mem"></div><p style="font-size:14px">Measured with g++ 13 on 64-bit Linux, adding with insert at the end. Other compilers differ a little.</p></div></div>
+
+<div class="duo"><div><h3>Read the limit in the question</h3><p>The biggest n tells you which cost is allowed. As a rough guide, one second is about 100 million simple steps.</p></div>
+<div id="lim"></div></div>
+</div></section>
+
+<style>
+.solved{background:var(--bp)}.q{margin-top:34px;padding-top:26px;border-top:2px solid color-mix(in srgb,var(--ink) 25%,transparent)}.ex{margin:12px 0 0;font-size:14px;padding:10px 14px;background:var(--bg);border-radius:10px;overflow-wrap:anywhere}
+.qg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px 40px;margin-top:22px}.qg h4{font-size:18px;font-weight:800;margin-bottom:8px}.th{margin-bottom:12px}.th b{display:block}
+.go{display:inline-block;background:var(--has);color:var(--k);border:2px solid var(--k);border-radius:10px;padding:8px 16px;font-weight:800;margin:4px 0 22px}
+.solved table{border-collapse:collapse;width:100%;font-size:14px;margin-bottom:22px}.solved th,.solved td{text-align:left;padding:7px 8px 7px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 25%,transparent);vertical-align:top}.solved .tm td:last-child{font-weight:800;white-space:nowrap}
+@media(max-width:820px){.qg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band solved" id="solved"><div class="in">
+<h2>Two solved questions: how to think</h2>
+<p class="lead">Ask these in order. What work repeats? What must I store with each item? Do I need order? What did I reject, and why?</p>
+<div id="qs"></div></div></section>
+
+<style>
+.al{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:32px 48px;margin-top:24px}.al h3{margin-bottom:8px}#it>div{padding:9px 0;border-top:1px solid var(--line);font-size:14.5px}#it b{display:block}
+@media(max-width:820px){.al{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="algo"><div class="in">
+<h2>Iterators and algorithms</h2>
+<p class="lead">Containers hold data. Algorithms do the work. Iterators are the bookmarks that connect them. A range is always <code>[begin, end)</code>: end is one place after the last item.</p>
+<div class="al"><div><h3>How far each iterator can move</h3><div id="it"></div></div><div><h3>Algorithms used most</h3><div class="ops" id="alg" style="--f:var(--seq)"></div></div></div>
+</div></section>
+
+<style>
+.quiz{background:var(--bm)}#qz{margin-top:24px;max-width:720px}#qz h3{min-height:2.4em}.opt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}.opt button{background:var(--bg);color:var(--ink);border:2px solid var(--ink);text-align:left;overflow-wrap:anywhere}.opt .ok{background:var(--uti);color:var(--k)}.opt .no{background:var(--seq);color:var(--k)}#why{min-height:4.7em}
+</style>
+<section class="band quiz" id="quiz"><div class="in"><h2>Which one would you pick?</h2>
+<div id="qz"><p id="pos"></p><h3 id="ask"></h3><div class="opt" id="opt"></div><p id="why" role="status"></p><button id="next">Next question</button></div></div></section>
+
+<script>
+const R=String.raw;
+const FAM={seq:'Sequence',ada:'Adaptors',ord:'Ordered',has:'Hashed',uti:'Helpers'};
+// ops: "#Group" starts a group; "call|meaning|cost"; "~" marks a free function, not a member
+const D=[
+{id:'array',sym:'Ar',fam:'seq',life:'Egg tray',pic:['row',['5','8','2','9','4','7']],
+ is:'A fixed number of slots, side by side in memory. The size is decided before the program runs and never changes.',
+ real:'An egg tray has exactly 6 holes. You can change which egg sits in a hole, but you cannot add a 7th hole.',
+ pick:'“Always 7 days”, “12 months”, “a 3×3 board”',trap:'a[10] on a small array is undefined behaviour and gives no error. a.at(10) throws out_of_range.',
+ code:R`array<int, 7> steps{4200, 6100, 3900, 8000, 7500, 9900, 2100};
+steps[6] = 5000;                       // fix Sunday's count
+cout << steps.front() << " " << steps.size() << "\n";
+cout << *max_element(steps.begin(), steps.end());`,out:'4200 7\n9900',
+ ops:`#Read
+a[i]|Slot i, no safety check|1
+at(i)|Slot i, throws if out of range|1
+front()|First slot|1
+back()|Last slot|1
+data()|Raw pointer, for C functions|1
+#Change
+fill(x)|Put x in every slot|n
+swap(b)|Exchange contents with b|n
+#Size
+size()|Number of slots|1
+empty()|True only for array<T,0>|1`,also:'begin end cbegin cend rbegin rend crbegin crend max_size'},
+{id:'vector',sym:'Ve',fam:'seq',life:'Train that moves to a longer platform',pic:['row',['10','20','30','40','50'],3],
+ is:'An array that grows by itself. It keeps spare room at the end. When the room runs out it takes a bigger block and moves everything across.',
+ real:'A train stands on a platform. Adding a coach at the end is quick while there is platform left. When there is none, the whole train shifts to a platform twice as long.',
+ pick:'“A list of…”, “read n numbers”. This is your default choice.',trap:'After push_back, old iterators, pointers and references may be dead, because the data may have moved.',
+ code:R`vector<string> cart;
+cart.reserve(4);                  // room for 4, no moves later
+cart.push_back("Milk");           // copies or moves an object in
+cart.emplace_back("Bread");       // builds it in place
+cart.insert(cart.begin(), "Rice");// everyone shifts right
+cart.pop_back();                  // Bread is gone
+for (auto& x : cart) cout << x << " ";
+cout << cart.size() << "/" << cart.capacity();`,out:'Rice Milk 2/4',
+ ops:`#Add
+push_back(x)|Add at the end|1*
+emplace_back(args)|Build at the end from constructor arguments|1*
+insert(it, x)|Add before it, the rest shifts right|n
+emplace(it, args)|Build before it|n
+assign(n, x)|Replace everything with n copies|n
+#Remove
+pop_back()|Drop the last one (returns nothing)|1
+erase(it)|Remove at it, the rest shifts left|n
+clear()|Remove all, capacity stays|n
+~erase(v, x)|C++20 free function: remove every x|n
+#Read
+v[i]|Item i, no safety check|1
+at(i)|Item i, throws if out of range|1
+front()|First item|1
+back()|Last item|1
+data()|Raw pointer to the block|1
+#Size
+size()|Items stored|1
+capacity()|Items that fit before the next move|1
+empty()|Is size zero?|1
+reserve(n)|Get room for n now|n
+resize(n)|Make size exactly n|n
+shrink_to_fit()|Ask to give spare room back|n
+swap(b)|Exchange with b|1`,also:'begin end cbegin cend rbegin rend crbegin crend max_size get_allocator'},
+{id:'string',sym:'Sg',fam:'seq',life:'Beads on a name bracelet',pic:['row',['P','u','n','e'],2],
+ is:'A vector of characters with extra text tools: search, cut, join and replace.',
+ real:'Letter beads on a thread. You can read any bead, add more at the end, or cut out a piece to use elsewhere.',
+ pick:'Names, messages, anything the user types',trap:'substr(pos, len) takes a length as its second value, not an end position. A failed find returns string::npos, not -1.',
+ code:R`string mail = "asha@bank.in";
+size_t at = mail.find('@');
+if (at != string::npos) {
+    string user = mail.substr(0, at);
+    user += "_01";
+    cout << user << " " << user.size();
+}`,out:'asha_01 7',
+ ops:`#Add
+s += x|Join text or a character at the end|k
+append(x)|Same as +=, with more forms|k
+push_back(c)|Add one character|1*
+insert(pos, x)|Add in the middle|n
+assign(x)|Replace the whole text|k
+replace(pos, len, x)|Swap a piece for x|n
+#Remove
+pop_back()|Drop the last character|1
+erase(pos, len)|Cut out a piece|n
+clear()|Make it empty|1
+#Search
+find(x)|First position of x, or npos|n·k
+rfind(x)|Last position of x|n·k
+find_first_of(set)|First character that is in the set|n·k
+find_last_of(set)|Last character that is in the set|n·k
+find_first_not_of(set)|First character not in the set|n·k
+find_last_not_of(set)|Last character not in the set|n·k
+starts_with(x)|C++20|k
+ends_with(x)|C++20|k
+compare(t)|Negative, 0 or positive|n
+#Read
+s[i]|Character i|1
+at(i)|Character i, throws if out of range|1
+front()|First character|1
+back()|Last character|1
+substr(pos, len)|A copy of a piece|k
+copy(buf, len)|Copy into a char buffer|k
+c_str()|C style text|1
+data()|Raw pointer|1
+~getline(cin, s)|Read a full line|n
+~stoi(s)|Text to int|n
+~to_string(x)|Number to text|k
+#Size
+size()|Number of characters|1
+length()|Same as size()|1
+empty()|Is it blank?|1
+capacity()|Room before the next move|1
+reserve(n)|Get room now|n
+resize(n)|Make the length n|n
+shrink_to_fit()|Give spare room back|n
+swap(t)|Exchange with t|1`,also:'begin end cbegin cend rbegin rend crbegin crend max_size get_allocator'},
+{id:'deque',sym:'De',fam:'seq',life:'Card deck: take from top or bottom',pic:['chunks',[['7','3'],['5','8','1'],['6','2']]],
+ is:'Say “deck”. A double-ended queue: fast at both ends, and you can still jump to any index. It is stored as several blocks, not one.',
+ real:'A deck of cards. You can add or take a card at the top or at the bottom without touching the middle.',
+ pick:'“Add or remove at both ends”, “sliding window”, “recent N items”',trap:'Data is not in one block, so there is no data(), capacity() or reserve().',
+ code:R`deque<string> recent;                  // last 3 songs played
+for (string s : {"Kesariya", "Believer", "Perfect", "Levitating"}) {
+    recent.push_front(s);
+    if (recent.size() > 3) recent.pop_back();
+}
+for (auto& s : recent) cout << s << " ";`,out:'Levitating Perfect Believer ',
+ ops:`#Add
+push_back(x)|Add at the end|1
+push_front(x)|Add at the start|1
+emplace_back(args)|Build at the end|1
+emplace_front(args)|Build at the start|1
+insert(it, x)|Add in the middle|n
+emplace(it, args)|Build in the middle|n
+assign(n, x)|Replace everything|n
+#Remove
+pop_back()|Drop the last|1
+pop_front()|Drop the first|1
+erase(it)|Remove in the middle|n
+clear()|Remove all|n
+#Read
+d[i]|Item i, no safety check|1
+at(i)|Item i, throws if out of range|1
+front()|First item|1
+back()|Last item|1
+#Size
+size()|Items stored|1
+empty()|Is size zero?|1
+resize(n)|Make size exactly n|n
+shrink_to_fit()|Ask to give spare room back|n
+swap(b)|Exchange with b|1`,also:'begin end cbegin cend rbegin rend crbegin crend max_size get_allocator'},
+{id:'list',sym:'Li',fam:'seq',life:'People holding hands in a line',pic:['list',['A','B','C','D'],2],
+ is:'A doubly linked list. Every item lives alone in memory and knows its previous and next neighbour.',
+ real:'Children holding hands in a line. To let someone in, two children let go and hold the new hand. Nobody else moves. But to find the 5th child you must count from the start.',
+ pick:'“Move or remove from the middle again and again, and I already hold the position”',trap:'No l[i]. std::sort does not work on it either, so use its own l.sort().',
+ code:R`list<string> line{"Asha", "Ravi", "Meera"};
+auto it = find(line.begin(), line.end(), "Ravi"); // walk: O(n)
+line.insert(it, "Kabir");                         // join: O(1)
+line.splice(line.begin(), line, it);              // Ravi to front: O(1)
+for (auto& p : line) cout << p << " ";`,out:'Ravi Asha Kabir Meera ',
+ ops:`#Add
+push_back(x)|Add at the end|1
+push_front(x)|Add at the start|1
+emplace_back(args)|Build at the end|1
+emplace_front(args)|Build at the start|1
+insert(it, x)|Add before it|1
+emplace(it, args)|Build before it|1
+assign(n, x)|Replace everything|n
+#Remove
+pop_back()|Drop the last|1
+pop_front()|Drop the first|1
+erase(it)|Remove at it|1
+remove(x)|Remove every x|n
+remove_if(test)|Remove all that pass the test|n
+unique()|Drop repeats that sit together|n
+clear()|Remove all|n
+#Rearrange
+splice(it, other)|Move nodes in, no copying|1
+merge(other)|Join two sorted lists|n
+sort()|Its own sort|n log n
+reverse()|Flip the order|n
+#Read
+front()|First item|1
+back()|Last item|1
+#Size
+size()|Items stored|1
+empty()|Is size zero?|1
+resize(n)|Make size exactly n|n
+swap(b)|Exchange with b|1`,also:'begin end cbegin cend rbegin rend crbegin crend max_size get_allocator'},
+{id:'forward_list',sym:'Fl',fam:'seq',life:'Treasure hunt',pic:['list',['A','B','C','D'],1],
+ is:'A singly linked list. Every item knows only the next one, so it uses less memory than list but goes one way.',
+ real:'In a treasure hunt each clue tells you only where the next clue is. You cannot go back.',
+ pick:'“Tiny memory, only walk forward”. Rare in daily code.',trap:'No size(), no push_back(), no back(). Everything works after a position, not before it.',
+ code:R`forward_list<string> clues{"Gate", "Tree", "Well"};
+clues.push_front("Start");
+clues.insert_after(clues.begin(), "Bridge");
+for (auto& c : clues) cout << c << " > ";
+cout << "Treasure";`,out:'Start > Bridge > Gate > Tree > Well > Treasure',
+ ops:`#Add
+push_front(x)|Add at the start|1
+emplace_front(args)|Build at the start|1
+insert_after(it, x)|Add after it|1
+emplace_after(it, args)|Build after it|1
+assign(n, x)|Replace everything|n
+#Remove
+pop_front()|Drop the first|1
+erase_after(it)|Remove the one after it|1
+remove(x)|Remove every x|n
+remove_if(test)|Remove all that pass the test|n
+unique()|Drop repeats that sit together|n
+clear()|Remove all|n
+#Rearrange
+splice_after(it, other)|Move another list in|n
+merge(other)|Join two sorted lists|n
+sort()|Its own sort|n log n
+reverse()|Flip the order|n
+#Read
+front()|First item|1
+before_begin()|Position before the first|1
+#Size
+empty()|Is it empty?|1
+resize(n)|Make the length n|n
+swap(b)|Exchange with b|1`,also:'begin end cbegin cend cbefore_begin max_size get_allocator'},
+
+{id:'stack',sym:'Sk',fam:'ada',life:'Pile of plates',pic:['stack',['4','3','2','1']],
+ is:'Last in, first out (LIFO). You only touch the top. It is a wrapper around deque.',
+ real:'Washed plates in a pile. The plate you put last is the plate you take first. Undo in an editor works the same way.',
+ pick:'“Undo”, “go back”, “matching brackets”, “most recent first”',trap:'pop() returns nothing. Read top() first, then pop(). Calling either on an empty stack is undefined behaviour.',
+ code:R`stack<string> history;             // browser back button
+history.push("google.com");
+history.push("news.com");
+history.push("cricket.com");
+history.pop();                     // user presses Back
+cout << history.top() << " " << history.size();`,out:'news.com 2',
+ ops:`#Add
+push(x)|Put on top|1
+emplace(args)|Build on top|1
+#Remove
+pop()|Take off the top (returns nothing)|1
+#Read
+top()|Look at the top|1
+#Size
+size()|Items stored|1
+empty()|Is it empty?|1
+swap(b)|Exchange with b|1`,also:''},
+{id:'queue',sym:'Qu',fam:'ada',life:'Ticket counter line',pic:['queue',['1','2','3','4']],
+ is:'First in, first out (FIFO). Join at the back, leave from the front. Also a wrapper around deque.',
+ real:'The line at a ticket counter. Whoever came first is served first. Print jobs and call-centre calls wait the same way.',
+ pick:'“In order of arrival”, “level by level” (BFS)',trap:'It has front() and back(), but no top(). And pop() returns nothing here too.',
+ code:R`queue<string> counter;
+counter.push("Token 1");
+counter.push("Token 2");
+counter.push("Token 3");
+cout << "Now serving " << counter.front() << "\n";
+counter.pop();
+cout << "Next " << counter.front() << ", last " << counter.back();`,out:'Now serving Token 1\nNext Token 2, last Token 3',
+ ops:`#Add
+push(x)|Join at the back|1
+emplace(args)|Build at the back|1
+#Remove
+pop()|Front one leaves (returns nothing)|1
+#Read
+front()|Who is first|1
+back()|Who is last|1
+#Size
+size()|Items waiting|1
+empty()|Is it empty?|1
+swap(b)|Exchange with b|1`,also:''},
+{id:'priority_queue',sym:'Pq',fam:'ada',life:'Hospital emergency room',pic:['heap',['9','7','8','3','5','2','6']],
+ is:'The biggest item is always on top. Inside it is a heap: a tree where every parent is at least as big as its children, stored in a vector.',
+ real:'In an emergency room the most serious patient goes first, not the one who arrived first.',
+ pick:'“Top K”, “always the largest or smallest next”, “schedule by priority”',trap:'The default is the largest on top. For the smallest on top, write priority_queue<int, vector<int>, greater<int>>.',
+ code:R`priority_queue<pair<int, string>> er;   // {seriousness, name}
+er.push({3, "Fever"});
+er.push({9, "Heart attack"});
+er.push({5, "Fracture"});
+while (!er.empty()) {
+    cout << er.top().second << " | ";
+    er.pop();
+}`,out:'Heart attack | Fracture | Fever | ',
+ ops:`#Add
+push(x)|Add, then it climbs to its level|log n
+emplace(args)|Build and add|log n
+#Remove
+pop()|Remove the top (returns nothing)|log n
+#Read
+top()|Look at the biggest|1
+#Size
+size()|Items stored|1
+empty()|Is it empty?|1
+swap(b)|Exchange with b|1`,also:''},
+
+{id:'set',sym:'Se',fam:'ord',life:'Attendance register',pic:['tree',['40','20','60','10','30','50','70']],
+ is:'Unique values, always sorted. In practice it is a balanced binary search tree (red-black tree).',
+ real:'An attendance register sorted by roll number. Each roll number appears once, however many times you call it.',
+ pick:'“No duplicates AND sorted”, “next bigger value”',trap:'Use s.lower_bound(x), not std::lower_bound(s.begin(), s.end(), x). The second one walks the tree and is O(n).',
+ code:R`set<int> present;
+for (int roll : {12, 5, 9, 12, 5}) present.insert(roll);
+for (int r : present) cout << r << " ";       // sorted, no repeats
+auto [it, added] = present.insert(9);
+cout << (added ? "new" : "already there") << " ";
+cout << *present.lower_bound(10);             // first roll >= 10`,out:'5 9 12 already there 12',
+ ops:`#Add
+insert(x)|Add if missing, returns {iterator, added?}|log n
+emplace(args)|Build and add|log n
+emplace_hint(it, args)|Add with a guess of the place|log n
+merge(other)|Pull in the missing items of other|m log n
+#Remove
+erase(x)|Remove by value, returns 0 or 1|log n
+extract(x)|Take the node out without copying|log n
+clear()|Remove all|n
+#Find
+find(x)|Iterator to x, or end()|log n
+count(x)|0 or 1|log n
+contains(x)|C++20: true or false|log n
+lower_bound(x)|First item that is not less than x|log n
+upper_bound(x)|First item greater than x|log n
+equal_range(x)|Both bounds together|log n
+#Size
+size()|Items stored|1
+empty()|Is it empty?|1
+swap(b)|Exchange with b|1`,also:'begin end cbegin cend rbegin rend crbegin crend max_size get_allocator key_comp value_comp'},
+{id:'multiset',sym:'Ms',fam:'ord',life:'Exam marks in order',pic:['tree',['70','55','90','55','60','90','95']],
+ is:'A set that allows repeats. Always sorted.',
+ real:'Marks of a whole class written in order. Three students can all have 90.',
+ pick:'“Sorted, but repeats matter”, “running median”',trap:'erase(90) removes every 90. To remove only one, use erase(find(90)).',
+ code:R`multiset<int> marks{90, 55, 90, 70, 90};
+cout << marks.count(90) << " students got 90\n";
+marks.erase(marks.find(90));                  // remove just one
+cout << "Lowest " << *marks.begin()
+     << ", highest " << *marks.rbegin()
+     << ", 90s left " << marks.count(90);`,out:'3 students got 90\nLowest 55, highest 90, 90s left 2',
+ ops:`#Add
+insert(x)|Always adds, returns an iterator|log n
+emplace(args)|Build and add|log n
+emplace_hint(it, args)|Add with a guess of the place|log n
+merge(other)|Pull in all items of other|m log n
+#Remove
+erase(x)|Remove all copies of x (k of them)|log n + k
+erase(it)|Remove one item|1*
+extract(x)|Take one node out|log n
+clear()|Remove all|n
+#Find
+find(x)|Iterator to one x, or end()|log n
+count(x)|How many x|log n + k
+contains(x)|C++20: true or false|log n
+lower_bound(x)|First item that is not less than x|log n
+upper_bound(x)|First item greater than x|log n
+equal_range(x)|The range holding all x|log n
+#Size
+size()|Items stored|1
+empty()|Is it empty?|1
+swap(b)|Exchange with b|1`,also:'begin end cbegin cend rbegin rend crbegin crend max_size get_allocator key_comp value_comp'},
+{id:'map',sym:'Ma',fam:'ord',life:'Phone contacts',pic:['tree',['Meera','Asha','Ravi','','Dev','Om','Zoya']],
+ is:'Key → value pairs. Keys are unique and sorted. Same tree as set, with a value attached to each key.',
+ real:'Your phone contacts: search by name, get the number, and the names are shown A to Z.',
+ pick:'“Look up by name or ID” and “show in sorted order”',trap:'m["x"] creates the key if it is missing. To only check, use find, contains or at.',
+ code:R`map<string, int> balance;            // name -> rupees
+balance["Ravi"] = 199;
+balance["Asha"] = 499;
+balance["Ravi"] += 100;              // recharge
+for (auto& [name, rs] : balance)     // comes out A to Z
+    cout << name << "=" << rs << " ";
+if (balance.find("Zoya") == balance.end()) cout << "no Zoya";`,out:'Asha=499 Ravi=299 no Zoya',
+ ops:`#Add
+m[key] = v|Add or overwrite|log n
+insert({k, v})|Add only if the key is missing|log n
+insert_or_assign(k, v)|Add or overwrite, tells you which|log n
+emplace(k, v)|Build and add if missing|log n
+try_emplace(k, args)|Builds the value only if the key is missing|log n
+emplace_hint(it, k, v)|Add with a guess of the place|log n
+merge(other)|Pull in the missing keys of other|m log n
+#Read
+m[key]|Value, creates it if missing|log n
+at(key)|Value, throws if missing|log n
+#Remove
+erase(key)|Remove by key, returns 0 or 1|log n
+extract(key)|Take the node out, even to rename the key|log n
+clear()|Remove all|n
+#Find
+find(key)|Iterator to the pair, or end()|log n
+count(key)|0 or 1|log n
+contains(key)|C++20: true or false|log n
+lower_bound(key)|First key that is not less|log n
+upper_bound(key)|First key that is greater|log n
+equal_range(key)|Both bounds together|log n
+#Size
+size()|Pairs stored|1
+empty()|Is it empty?|1
+swap(b)|Exchange with b|1`,also:'begin end cbegin cend rbegin rend crbegin crend max_size get_allocator key_comp value_comp'},
+{id:'multimap',sym:'Mm',fam:'ord',life:'Appointment diary',pic:['tree',['11:00','10:00','12:00','10:00','10:30','11:30','15:00']],
+ is:'Key → value pairs where one key may appear many times. Sorted by key.',
+ real:'A diary where two meetings can both be written at 10:00.',
+ pick:'“One key, many values, in key order”',trap:'There is no [ ] and no at(), because one key can have many values. Use equal_range.',
+ code:R`multimap<string, string> diary;
+diary.insert({"10:00", "Dentist"});
+diary.insert({"09:30", "Stand-up"});
+diary.insert({"10:00", "Bank call"});
+auto [from, to] = diary.equal_range("10:00");
+for (auto it = from; it != to; ++it) cout << it->second << ", ";
+cout << diary.count("10:00") << " at 10:00";`,out:'Dentist, Bank call, 2 at 10:00',
+ ops:`#Add
+insert({k, v})|Always adds|log n
+emplace(k, v)|Build and add|log n
+emplace_hint(it, k, v)|Add with a guess of the place|log n
+merge(other)|Pull in all pairs of other|m log n
+#Remove
+erase(key)|Remove every pair with the key|log n + k
+erase(it)|Remove one pair|1*
+extract(key)|Take one node out|log n
+clear()|Remove all|n
+#Find
+equal_range(key)|The range with all its values|log n
+find(key)|Iterator to one pair, or end()|log n
+count(key)|How many pairs|log n + k
+contains(key)|C++20: true or false|log n
+lower_bound(key)|First key that is not less|log n
+upper_bound(key)|First key that is greater|log n
+#Size
+size()|Pairs stored|1
+empty()|Is it empty?|1
+swap(b)|Exchange with b|1`,also:'begin end cbegin cend rbegin rend crbegin crend max_size get_allocator key_comp value_comp'},
+
+{id:'unordered_set',sym:'Us',fam:'has',life:'Used coupon codes',pic:['hash',[['SAVE10'],[],['NEW50','DIWALI'],['FREE']]],
+ is:'Unique values in no order. A hash function turns the value into a bucket number, so it goes straight to the right place.',
+ real:'A shop keeps the coupon codes already used. The only question is “seen before, yes or no?” Order does not matter.',
+ pick:'“Have I seen this before?”, “remove duplicates fast”',trap:'Never depend on the print order. It can change after an insert.',
+ code:R`unordered_set<string> used;
+for (string c : {"SAVE10", "NEW50", "SAVE10"}) {
+    if (used.insert(c).second) cout << c << " ok, ";
+    else                       cout << c << " already used, ";
+}
+cout << used.size() << " codes";`,out:'SAVE10 ok, NEW50 ok, SAVE10 already used, 2 codes',
+ ops:`#Add
+insert(x)|Add if missing, returns {iterator, added?}|1~
+emplace(args)|Build and add|1~
+emplace_hint(it, args)|Add with a hint|1~
+merge(other)|Pull in the missing items of other|m~
+#Remove
+erase(x)|Remove by value, returns 0 or 1|1~
+extract(x)|Take the node out|1~
+clear()|Remove all|n
+#Find
+find(x)|Iterator to x, or end()|1~
+count(x)|0 or 1|1~
+contains(x)|C++20: true or false|1~
+equal_range(x)|Range holding x|1~
+#Buckets
+reserve(n)|Get buckets for n items now|n
+rehash(b)|Use at least b buckets|n
+load_factor()|Items ÷ buckets|1
+max_load_factor()|Limit before it grows (default 1)|1
+bucket_count()|Number of buckets|1
+bucket(x)|Which bucket x falls in|1
+bucket_size(b)|Items in bucket b|b
+#Size
+size()|Items stored|1
+empty()|Is it empty?|1
+swap(b)|Exchange with b|1`,also:'begin end cbegin cend max_size max_bucket_count get_allocator hash_function key_eq'},
+{id:'unordered_multiset',sym:'Um',fam:'has',life:'Fruit basket',pic:['hash',[['mango','mango'],['apple'],[],['kiwi','kiwi']]],
+ is:'A hashed bag: repeats allowed, no order.',
+ real:'A fruit basket. You can drop in three mangoes, and ask “how many mangoes?” Nobody arranged them.',
+ pick:'“A bag of things, count of each”',trap:'If you only need counts, unordered_map<string,int> is usually lighter than storing every copy.',
+ code:R`unordered_multiset<string> basket{"mango", "apple", "mango", "mango"};
+cout << basket.count("mango") << " mangoes, ";
+basket.erase(basket.find("mango"));        // eat one
+cout << basket.count("mango") << " left";`,out:'3 mangoes, 2 left',
+ ops:`#Add
+insert(x)|Always adds|1~
+emplace(args)|Build and add|1~
+emplace_hint(it, args)|Add with a hint|1~
+merge(other)|Pull in all items of other|m~
+#Remove
+erase(x)|Remove every copy of x|k~
+erase(it)|Remove one item|1~
+extract(x)|Take one node out|1~
+clear()|Remove all|n
+#Find
+count(x)|How many x|k~
+find(x)|Iterator to one x, or end()|1~
+contains(x)|C++20: true or false|1~
+equal_range(x)|Range with all copies|k~
+#Buckets
+reserve(n)|Get buckets for n items now|n
+rehash(b)|Use at least b buckets|n
+load_factor()|Items ÷ buckets|1
+max_load_factor()|Limit before it grows|1
+bucket_count()|Number of buckets|1
+bucket(x)|Which bucket x falls in|1
+bucket_size(b)|Items in bucket b|b
+#Size
+size()|Items stored|1
+empty()|Is it empty?|1
+swap(b)|Exchange with b|1`,also:'begin end cbegin cend max_size max_bucket_count get_allocator hash_function key_eq'},
+{id:'unordered_map',sym:'Up',fam:'has',life:'Hotel key rack',pic:['hash',[['101→Asha'],['204→Dev'],[],['307→Om','415→Zoya']]],
+ is:'Key → value pairs in no order, with very fast lookup. The most useful container in interviews after vector.',
+ real:'Behind a hotel desk each room has a numbered hook. The clerk goes straight to hook 204 and does not check the other hooks.',
+ pick:'“Count how many times…”, “find by ID, fast”',trap:'Average O(1), but O(n) in the worst case if many keys land in one bucket. Your own struct as a key needs a hash function.',
+ code:R`string text = "banana";
+unordered_map<char, int> freq;
+for (char c : text) freq[c]++;          // missing key starts at 0
+cout << "a=" << freq['a'] << " n=" << freq['n'] << " b=" << freq['b'];
+cout << (freq.count('z') ? " has z" : " no z");`,out:'a=3 n=2 b=1 no z',
+ ops:`#Add
+m[key] = v|Add or overwrite|1~
+insert({k, v})|Add only if the key is missing|1~
+insert_or_assign(k, v)|Add or overwrite, tells you which|1~
+emplace(k, v)|Build and add if missing|1~
+try_emplace(k, args)|Builds the value only if the key is missing|1~
+emplace_hint(it, k, v)|Add with a hint|1~
+merge(other)|Pull in the missing keys of other|m~
+#Read
+m[key]|Value, creates it if missing|1~
+at(key)|Value, throws if missing|1~
+#Remove
+erase(key)|Remove by key, returns 0 or 1|1~
+extract(key)|Take the node out|1~
+clear()|Remove all|n
+#Find
+find(key)|Iterator to the pair, or end()|1~
+count(key)|0 or 1|1~
+contains(key)|C++20: true or false|1~
+equal_range(key)|Range holding the key|1~
+#Buckets
+reserve(n)|Get buckets for n items now|n
+rehash(b)|Use at least b buckets|n
+load_factor()|Items ÷ buckets|1
+max_load_factor()|Limit before it grows|1
+bucket_count()|Number of buckets|1
+bucket(key)|Which bucket the key falls in|1
+bucket_size(b)|Items in bucket b|b
+#Size
+size()|Pairs stored|1
+empty()|Is it empty?|1
+swap(b)|Exchange with b|1`,also:'begin end cbegin cend max_size max_bucket_count get_allocator hash_function key_eq'},
+{id:'unordered_multimap',sym:'Uq',fam:'has',life:'Hashtags on posts',pic:['hash',[['#food→1','#food→7'],[],['#pune→3'],['#rain→4']]],
+ is:'Key → value pairs, repeated keys allowed, no order.',
+ real:'One hashtag points to many posts. You open #food and get all its posts, in no promised order.',
+ pick:'“One key, many values, order does not matter”',trap:'Many people prefer unordered_map<string, vector<int>>. It is easier to read and to loop over.',
+ code:R`unordered_multimap<string, int> tag;       // hashtag -> post id
+tag.insert({"#food", 1});
+tag.insert({"#pune", 3});
+tag.insert({"#food", 7});
+int sum = 0;
+auto [from, to] = tag.equal_range("#food");
+for (auto it = from; it != to; ++it) sum += it->second;
+cout << tag.count("#food") << " posts, ids add up to " << sum;`,out:'2 posts, ids add up to 8',
+ ops:`#Add
+insert({k, v})|Always adds|1~
+emplace(k, v)|Build and add|1~
+emplace_hint(it, k, v)|Add with a hint|1~
+merge(other)|Pull in all pairs of other|m~
+#Remove
+erase(key)|Remove every pair with the key|k~
+erase(it)|Remove one pair|1~
+extract(key)|Take one node out|1~
+clear()|Remove all|n
+#Find
+equal_range(key)|Range with all its values|k~
+find(key)|Iterator to one pair, or end()|1~
+count(key)|How many pairs|k~
+contains(key)|C++20: true or false|1~
+#Buckets
+reserve(n)|Get buckets for n items now|n
+rehash(b)|Use at least b buckets|n
+load_factor()|Items ÷ buckets|1
+max_load_factor()|Limit before it grows|1
+bucket_count()|Number of buckets|1
+bucket(key)|Which bucket the key falls in|1
+bucket_size(b)|Items in bucket b|b
+#Size
+size()|Pairs stored|1
+empty()|Is it empty?|1
+swap(b)|Exchange with b|1`,also:'begin end cbegin cend max_size max_bucket_count get_allocator hash_function key_eq'},
+
+{id:'pair',sym:'Pr',fam:'uti',life:'A pair of shoes',pic:['row',['18.52','73.85']],
+ is:'Exactly two values kept together. They may have different types.',
+ real:'Left and right shoe always travel together. So do latitude and longitude.',
+ pick:'“Return two things”, “value with its index”',trap:'Comparison looks at first, and only on a tie at second. Put what you want to sort by in first.',
+ code:R`pair<string, int> student{"Asha", 91};
+student.second += 4;
+auto [name, marks] = student;             // unpack both
+cout << name << " " << marks << " ";
+cout << (make_pair(1, 9) < make_pair(2, 0) ? "1 comes first" : "");`,out:'Asha 95 1 comes first',
+ ops:`#Read
+.first|The first value|1
+.second|The second value|1
+~get<0>(p)|Same as .first|1
+#Make and use
+~make_pair(a, b)|Build without writing the types|1
+~auto [a, b] = p|Unpack into two names|1
+swap(q)|Exchange with q|1
+~p < q|Compare first, then second|1`,also:''},
+{id:'tuple',sym:'Tu',fam:'uti',life:'Boarding pass',pic:['row',['Asha','12A','PNQ','9:40']],
+ is:'A pair with as many values as you like.',
+ real:'A boarding pass holds name, seat, airport and time on one card.',
+ pick:'“Return 3 or more things from a function”',trap:'get<2>(t) says nothing about its meaning. If the values travel far in your code, write a struct with names.',
+ code:R`tuple<string, string, int> pass{"Asha", "12A", 7};
+get<1>(pass) = "14C";                      // seat changed
+auto [who, seat, gate] = pass;
+cout << who << " seat " << seat << " gate " << gate << " ";
+cout << tuple_size_v<decltype(pass)> << " fields";`,out:'Asha seat 14C gate 7 3 fields',
+ ops:`#Read
+~get<i>(t)|Value number i (fixed at compile time)|1
+~auto [a, b, c] = t|Unpack all|1
+~tie(a, b, c) = t|Unpack into variables you already have|1
+~tuple_size_v<T>|How many values|1
+#Make and use
+~make_tuple(a, b, c)|Build without writing the types|1
+~tuple_cat(t, u)|Join two tuples|1
+~apply(f, t)|Call f with the values as arguments|1
+~t < u|Compare left to right|1
+swap(u)|Exchange with u|1`,also:''},
+{id:'bitset',sym:'Bs',fam:'uti',life:'Switchboard',pic:['bits','10110010'],
+ is:'A fixed row of on/off flags. Each flag costs one bit, not one byte.',
+ real:'A switchboard at home: 8 switches, each on or off. One look tells you how many lights are on.',
+ pick:'“Many yes/no flags, fixed count”, permissions, sieve',trap:'Switch 0 is on the right side when printed.',
+ code:R`bitset<8> lights;                  // 8 switches, all off
+lights.set(0);                     // hall on
+lights.set(3);                     // kitchen on
+lights.flip(0);                    // hall off again
+lights[5] = 1;                     // bedroom on
+cout << lights << " " << lights.count() << " on";`,out:'00101000 2 on',
+ ops:`#Change
+set(i)|Switch i on. set() turns all on|1
+reset(i)|Switch i off. reset() turns all off|1
+flip(i)|Toggle i. flip() toggles all|1
+#Read
+b[i]|Flag i|1
+test(i)|Flag i, throws if out of range|1
+count()|How many are on|n/64
+any()|Is at least one on?|n/64
+all()|Are all on?|n/64
+none()|Are all off?|n/64
+size()|Number of flags|1
+#Convert
+to_string()|As text|n
+to_ulong()|As unsigned long|1
+to_ullong()|As unsigned long long|1
+~a & b, a ^ b, ~a|Combine whole rows of bits (OR works too)|n/64`,also:''}
+];
+const Q=[
+{title:'Two recharge packs that match a budget',ask:'You get a list of pack prices and a budget. Find two different packs whose prices add up to exactly the budget. Return their positions.',
+ ex:'prices = {149, 299, 199, 50, 349},  budget = 498   →   packs 1 and 2 (299 + 199)',
+ think:[['What work repeats?','For every price p I ask the same question: “have I already seen budget − p?” So the main operation is find.'],
+ ['What must I store with it?','I must return the position too. So it is price → position: a key and a value. That says map, not set.'],
+ ['Do I need sorted order?','No. So skip the tree (map, log n) and take the hash (unordered_map, about 1).'],
+ ['What did I reject?','vector needs a full scan for each find. Sorting plus two pointers works, but sorting loses the original positions.']],
+ choice:'unordered_map',
+ thead:['See p','Need','In map?','Then'],
+ rows:[['149','349','no','store 149→0'],['299','199','no','store 299→1'],['199','299','yes, at 1','answer 1, 2']],
+ code:R`pair<int, int> twoPacks(const vector<int>& price, int budget) {
+    unordered_map<int, int> seen;             // price -> position
+    for (int i = 0; i < (int)price.size(); i++) {
+        auto it = seen.find(budget - price[i]);
+        if (it != seen.end()) return {it->second, i};
+        seen[price[i]] = i;
+    }
+    return {-1, -1};                          // no such pair
+}`,test:R`auto [a,b]=twoPacks({149,299,199,50,349},498); cout<<a<<" "<<b;`,out:'1 2',
+ time:[['Simple way: check every pair','(n−1) + (n−2) + … + 1 = n(n−1)/2','O(n²)'],['Our loop runs at most n times','n','n'],['Each turn: one find + one insert','1 + 1, average','× 1'],['Total','n × 2, drop the 2','O(n)']],
+ space:'In the worst case no pair is found and all n prices sit in the map, so extra space is O(n). We spent memory to save time. For n = 100,000 the simple way makes about 5,000,000,000 checks. Ours makes about 200,000 map operations.'},
+{title:'Top K most frequent callers',ask:'You get a call log with one phone number per call. Find the K numbers that called the most.',
+ ex:'log = {A, B, A, C, B, A, D},  K = 2   →   A (3 calls), B (2 calls)',
+ think:[['Break it into steps','First count the calls of each number. Then pick the K biggest counts. Two jobs may need two containers.'],
+ ['Job 1: “count how many times”','Number → count, order not needed. That is unordered_map.'],
+ ['Job 2: “top K”','“Top K” means heap. Keep only K items. When a bigger one comes, throw out the smallest. So the smallest must be on top: a min-heap priority_queue.'],
+ ['What did I reject?','Sorting all d counts costs d log d and orders thousands of callers we never show.']],
+ choice:'unordered_map + priority_queue',
+ thead:['Take','Push','Heap size','Heap keeps'],
+ rows:[['A','(3, A)','1','A3'],['B','(2, B)','2','B2, A3'],['C','(1, C)','3 > 2, pop C1','B2, A3'],['D','(1, D)','3 > 2, pop D1','B2, A3']],
+ code:R`vector<string> topCallers(const vector<string>& log, int k) {
+    unordered_map<string, int> calls;
+    for (auto& num : log) calls[num]++;               // job 1
+
+    using P = pair<int, string>;                      // {count, number}
+    priority_queue<P, vector<P>, greater<P>> heap;    // smallest on top
+    for (auto& [num, cnt] : calls) {                  // job 2
+        heap.push({cnt, num});
+        if ((int)heap.size() > k) heap.pop();         // drop the smallest
+    }
+    vector<string> ans;
+    while (!heap.empty()) { ans.push_back(heap.top().second); heap.pop(); }
+    reverse(ans.begin(), ans.end());                  // biggest first
+    return ans;
+}`,test:R`for(auto&s:topCallers({"A","B","A","C","B","A","D"},2)) cout<<s<<" ";`,out:'A B ',
+ time:[['Count n calls, average 1 each','n × 1','n'],['d different numbers go into the heap','heap never holds more than k + 1','d × log k'],['Empty the heap at the end','k × log k','smaller, drop it'],['Total','add the steps that run one after another','O(n + d log k)']],
+ space:'The map holds d numbers and the heap holds k, so O(d + k). Since k is at most d, that is O(d). For 1,000,000 different callers and K = 10, a push costs about 3 to 4 levels, against about 20 per item for a full sort.'}
+];
+
+</script>
+<script>{
+const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),W=s=>s.replace(/_/g,'_<wbr>');
+const short={array:'Egg tray',vector:'Growing train',string:'Name beads',deque:'Card deck',list:'Holding hands',forward_list:'Treasure hunt',stack:'Pile of plates',queue:'Ticket line',priority_queue:'Emergency room',set:'Attendance',multiset:'Exam marks',map:'Phone contacts',multimap:'Diary',unordered_set:'Used coupons',unordered_multiset:'Fruit basket',unordered_map:'Hotel key rack',unordered_multimap:'Hashtags',pair:'Pair of shoes',tuple:'Boarding pass',bitset:'Switchboard'};
+const fam=Object.fromEntries(D.map(d=>[d.id,d.fam])),head={priority_queue:'queue',multiset:'set',multimap:'map',unordered_multiset:'unordered_set',unordered_multimap:'unordered_map',pair:'utility'};
+const O=c=>{const a=c.includes('*'),h=c.includes('~');c=c.replace(/[*~]/g,'');const k=c=='1'?'c1':/^log n$|^n\/64$/.test(c)?'c2':'c3';return `<span class="${k} t">O(${c})${a?' amort.':h?' avg':''}</span>`};
+const ops=s=>s.split('\n').map(l=>{if(l[0]=='#')return `<h4>${l.slice(1)}</h4>`;const[c,m,o]=l.split('|');return `<div class="op"><code>${E(c.replace(/^~/,''))}</code><span>${E(m)}</span>${O(o)}</div>`}).join('');
+const hl=c=>c.replace(/(\/\/.*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\b(int|char|auto|const|for|while|if|else|return|using|void|bool|size_t)\b|\b(array|vector|string|deque|list|forward_list|stack|queue|priority_queue|set|multiset|map|multimap|unordered_\w+|pair|tuple|bitset|greater)\b|[&<>]/g,(m,a,b,k,t)=>a?`<i>${E(a)}</i>`:b?`<s>${E(b)}</s>`:k?`<u>${k}</u>`:t?`<b>${t}</b>`:E(m));
+const code=(c,h)=>`<div class="cap"><span class="m">${E(h)}</span><button data-copy>Copy</button></div><pre tabindex="0"><code>${hl(c)}</code></pre>`;
+
+// drawings
+const bx=(x,y,w,h,t,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${o.includes('e')?'none':'#fff'}" stroke="#160f3d" stroke-width="2.5" ${o.includes('e')?'stroke-dasharray="5 4"':''}/>`+tx(x+w/2,y+h/2+5,t);
+const tx=(x,y,t,s=15,a='middle')=>`<text x="${x}" y="${y}" font-size="${s}" font-weight="600" text-anchor="${a}" fill="#160f3d" font-family="Lexend,sans-serif">${E(t)}</text>`;
+const ln=(a,b,c,d,m='')=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#160f3d" stroke-width="2.5"/>`+(m?`<path d="M${c} ${d}l${m=='<'?'7 -5v10':'-7 -5v10'}z" fill="#160f3d"/>`:'');
+const P={
+row([a,sp=0]){const n=a.length+sp,w=Math.min(76,332/n);let s='';for(let i=0;i<n;i++)s+=bx(4+i*w,28,w-4,44,a[i]??'',a[i]==null?'e':'')+tx(2+i*w+w/2,92,i,13);return s+(sp?tx(4+a.length*w,18,'spare room',13,'start'):tx(4,18,'side by side in memory',13,'start'))},
+chunks([c]){let x=2,s='';c.forEach((b,j)=>{b.forEach((v,i)=>s+=bx(x+i*40,34,38,40,v));x+=b.length*40;if(j<c.length-1)s+=ln(x,54,x+16,54);x+=18});return s+tx(4,20,'push here',13,'start')+tx(x-20,20,'or here',13,'end')+tx(160,98,'several blocks, one list',13)},
+list([a,k]){let s='';a.forEach((v,i)=>{s+=bx(6+i*86,30,46,44,v);if(i<a.length-1){const x=54+i*86;s+=ln(x,k>1?44:52,x+36,k>1?44:52,'>');if(k>1)s+=ln(x+36,61,x+2,61,'<')}});return s+tx(6,18,k>1?'each one knows both neighbours':'each one knows only the next',13,'start')+tx(6,98,'scattered in memory',13,'start')},
+stack([a]){return a.map((v,i)=>`<ellipse cx="130" cy="${34+i*19}" rx="88" ry="12" fill="#fff" stroke="#160f3d" stroke-width="2.5"/>`).reverse().join('')+tx(130,39,'top',14)+ln(262,34,226,34,'<')+tx(268,31,'push, pop',14,'start')+tx(268,48,'only here',14,'start')+tx(268,92,'first in',13,'start')},
+queue([a]){return a.map((v,i)=>`<circle cx="${82+i*56}" cy="40" r="13" fill="#fff" stroke="#160f3d" stroke-width="2.5"/><path d="M${62+i*56} 84q0-28 20-28t20 28z" fill="#fff" stroke="#160f3d" stroke-width="2.5"/>`+tx(82+i*56,45,v,13)).join('')+tx(82,18,'front',13)+tx(250,18,'back',13)+ln(50,66,16,66,'<')+tx(28,54,'pop',13)+ln(326,66,284,66,'<')+tx(308,54,'push',13)},
+tree(a){return P.heap(a)},
+heap([a]){const p=[[170,18],[86,54],[254,54],[44,92],[128,92],[212,92],[296,92]];let s='';a.forEach((v,i)=>{if(i&&v)s+=ln(...p[(i-1)>>1],...p[i])});a.forEach((v,i)=>{if(!v)return;const w=Math.max(34,v.length*9+12);s+=`<rect x="${p[i][0]-w/2}" y="${p[i][1]-14}" width="${w}" height="28" rx="14" fill="${i?'#fff':'#160f3d'}" stroke="#160f3d" stroke-width="2.5"/>`+tx(p[i][0],p[i][1]+5,v,14).replace(i?'~':'fill="#160f3d"','fill="#fff"')});return s},
+hash([b]){return b.map((r,i)=>bx(4,2+i*27,34,23,i)+r.map((v,j)=>{const w=126;return ln(40+j*142,14+i*27,56+j*142-2,14+i*27,'>')+bx(56+j*142,2+i*27,w,23,v)}).join('')).join('')},
+bits([s]){return [...s].map((c,i)=>`<rect x="${6+i*41}" y="24" width="34" height="56" rx="8" fill="${c=='1'?'#160f3d':'#fff'}" stroke="#160f3d" stroke-width="2.5"/><circle cx="${23+i*41}" cy="${c=='1'?40:64}" r="9" fill="${c=='1'?'#fff':'#160f3d'}"/>`+tx(23+i*41,98,c,14)).join('')+tx(6,16,'switch 7',13,'start')+tx(328,16,'switch 0',13,'end')}};
+const pic=d=>`<svg viewBox="0 0 340 110" role="img" aria-label="Drawing of how ${d.id} stores data">${P[d.pic[0]](d.pic.slice(1))}</svg>`;
+
+$('pt').innerHTML=D.map(d=>`<a href="#${d.id.replace(/_/g,'-')}" style="--f:var(--${d.fam})"><b>${d.sym}</b><span>${W(d.id)}</span><em>${short[d.id]}</em></a>`).join('')+'<a href="#quiz" style="--f:#fff"><b>?</b><span>Test me</span><em>10 quick picks</em></a>';
+$('fam').innerHTML=Object.entries({seq:'Sequence: you decide the position',ada:'Adaptors: limited doors',ord:'Ordered: always sorted',has:'Hashed: fastest find',uti:'Helpers'}).map(([k,v])=>`<span style="--f:var(--${k})">${v}</span>`).join('');
+$('need').innerHTML=[['Keep a list and add at the end','vector'],['The size is fixed and known','array'],['Work with text','string'],['Add and remove at both ends','deque'],['Move items around, position already known','list'],['Newest first, undo, go back','stack'],['First come, first served','queue'],['Always take the biggest or smallest','priority_queue'],['Have I seen this before?','unordered_set'],['Count things, or find by ID','unordered_map'],['Find by key and print in sorted order','map'],['Unique and sorted, or “next bigger”','set'],['Sorted, with repeats','multiset'],['One key with many values, sorted','multimap']].map(([a,b])=>`<a href="#${b.replace(/_/g,'-')}" style="--f:var(--${fam[b]})"><span>${a}</span><b>${W(b)}</b></a>`).join('');
+$('cmp').tBodies[0].innerHTML=[['array','1','-','-','-','n','Your order'],['vector','1','n','n','1*','n','Your order'],['deque','1','1','n','1','n','Your order'],['list','-','1','1','1','n','Your order'],['forward_list','-','1','1','-','n','Your order'],['stack','-','-','-','1','-','Last in, first out'],['queue','-','1','-','1','-','First in, first out'],['priority_queue','-','S:log n','-','Biggest on top'],['set','-','S:log n','log n','Sorted'],['map','-','S:log n','log n','Sorted by key'],['unordered_set','-','S:1~','1~','None'],['unordered_map','-','S:1~','1~','None']].map(r=>`<tr style="--f:var(--${fam[r[0]]})">`+r.map((c,i)=>i==0||i==r.length-1?`<td>${c}</td>`:c=='-'?'<td>no</td>':c[0]=='S'?`<td colspan="3">${O(c.slice(2))} add or remove</td>`:`<td>${O(c)}</td>`).join('')+'</tr>').join('');
+$('cards').innerHTML=D.map(d=>`<article class="ds" id="${d.id.replace(/_/g,'-')}" style="--f:var(--${d.fam})"><div class="hd"><div><small>${FAM[d.fam]}</small><h3>${W(d.id)}</h3><p>${E(d.life)}</p></div>${pic(d)}</div><div class="bd"><div><p>${E(d.is)}</p><p><strong>In real life</strong>${E(d.real)}</p><p><strong>Pick it when you hear</strong>${E(d.pick)}</p><p><strong>Watch out</strong>${E(d.trap)}</p>${code(d.code,`#include <${head[d.id]||d.id}>`)}<div class="out m"><span>Prints</span>\n${E(d.out)}</div></div><div class="ops">${ops(d.ops)}${d.also?`<p class="also">Also has: ${E(d.also.split(' ').join(', '))}</p>`:''}</div></div></article>`).join('');
+$('q').oninput=e=>{const v=e.target.value.trim().toLowerCase().replace(/[()\s]/g,'');let n=0;document.querySelectorAll('.ds').forEach((c,i)=>{let hit=!v||D[i].id.includes(v);c.querySelectorAll('.op').forEach(o=>{const h=v&&o.firstChild.textContent.toLowerCase().includes(v);o.classList.toggle('hit',!!h);hit=hit||h});c.hidden=!hit;n+=hit});$('nores').hidden=n>0};
+$('hideb').onclick=e=>{const h=$('cards').classList.toggle('hide');e.target.setAttribute('aria-pressed',h);e.target.textContent=h?'Show all costs':'Hide the costs and test me';document.querySelectorAll('.open').forEach(x=>x.classList.remove('open'))};
+$('cards').onclick=e=>{if(e.target.classList.contains('t'))e.target.classList.add('open')};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)navigator.clipboard.writeText(b.parentNode.nextElementSibling.textContent).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)}).catch(()=>{b.textContent='Select the code to copy'})});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&$('q').value){$('q').value='';$('q').oninput({target:$('q')})}},true);
+
+// big-O
+const bars=(a,max)=>a.map(([l,v,t])=>`<div class="row"><span>${l}</span><div><i style="width:${Math.max(1,v/max*70)}%"></i><b>${t}</b></div></div>`).join('');
+$('half').innerHTML=bars([['Start',16,'16 left'],['Cut 1',8,'8'],['Cut 2',4,'4'],['Cut 3',2,'2'],['Cut 4',1,'1, found']],16);
+$('mem').innerHTML=bars([['vector',4096,'4,096'],['deque',4752,'4,752'],['forward_list',16000,'16,000'],['list',24000,'24,000'],['unordered_set',24872,'24,872'],['set',40000,'40,000']],40000);
+$('lim').innerHTML=[['n up to 20','O(2ⁿ): try every combination'],['n up to 500','O(n³): three loops'],['n up to 5,000','O(n²): all pairs'],['n up to 1,000,000','O(n log n): sort, set, map, heap'],['n up to 10,000,000+','O(n): one pass, or a hash']].map(([a,b])=>`<div class="row" style="grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);border-top:1px solid color-mix(in srgb,var(--ink) 25%,transparent);padding-top:7px"><b>${a}</b><span>${b}</span></div>`).join('');
+const N='ABCDE';let ds='<i></i>'+[...N].map(c=>`<i>${c}</i>`).join('');for(let i=0;i<5;i++){ds+=`<i>${N[i]}</i>`;for(let j=0;j<5;j++)ds+=j>i?`<i class="y">${N[i]}${N[j]}</i>`:'<i></i>'}$('dots').innerHTML=ds;
+const T=(x,y,t,w=600)=>`<text x="${x}" y="${y}" font-size="15" font-weight="${w}" fill="var(--ink)" font-family="Lexend,sans-serif">${t}</text>`,B=(x,y,w,f,t)=>`<rect x="${x}" y="${y}" width="${w}" height="30" rx="6" fill="${f}" stroke="var(--ink)" stroke-width="2"/>`+(t?`<text x="${x+w/2}" y="${y+20}" font-size="14" font-weight="600" text-anchor="middle" fill="#160f3d" font-family="Lexend,sans-serif">${t}</text>`:'');
+$('hs').innerHTML=T(0,18,'Good hash: look at 1 item')+[0,1,2,3].map(i=>B(0,32+i*36,34,'none')+B(48,32+i*36,70,'var(--has)','key '+'ABCD'[i])).join('')+T(0,206,'4 items ÷ 4 buckets = 1')+T(212,18,'Bad: look at all')+[0,1,2,3].map(i=>B(212,32+i*36,34,'none')).join('')+['A','B','C','D'].map((k,i)=>B(256+i*36,32,32,'var(--seq)',k)).join('')+T(212,206,'All 4 in one bucket');
+let h=[],cap=0;const add=()=>{const n=h.length;let c=1,m;if(n==cap){c+=n;const o=cap;cap=cap?cap*2:1;m=o?`Full. Took a block of ${cap}, moved ${o} item${o>1?'s':''}, then wrote 1. Steps: ${c}.`:'Took a first block of 1. Steps: 1.'}else m='There was room. Steps: 1.';h.push(c);return m},show=m=>{const s=h.reduce((a,b)=>a+b,0);$('slots').innerHTML=Array.from({length:cap},(_,i)=>`<i class="${i<h.length?'on':''}">${i<h.length?i+1:''}</i>`).join('');$('say').textContent=h.length?`${m} So far ${h.length} pushes, ${s} steps, average ${(s/h.length).toFixed(2)}.`:'The vector is empty.';$('cost').innerHTML=h.map(c=>`<i class="${c>1?'big':''}" style="height:${c/17*100}%"></i>`).join('');$('push').disabled=h.length>=17;$('push').textContent=h.length>=17?'That is the pattern':'push_back'};
+let m0;for(let i=0;i<5;i++)m0=add();show(m0);$('push').onclick=()=>show(add());$('again').onclick=()=>{h=[];cap=0;show()};
+
+$('qs').innerHTML=Q.map((q,i)=>`<div class="q"><h3>Question ${i+1}. ${E(q.title)}</h3><p style="margin-top:8px">${E(q.ask)}</p><div class="ex m">${E(q.ex)}</div><div class="qg"><div><h4>How to think</h4>${q.think.map(([a,b])=>`<div class="th"><b>${E(a)}</b>${E(b)}</div>`).join('')}<div class="go">Go for ${W(q.choice)}</div><h4>Run it by hand</h4><table><thead><tr>${q.thead.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${q.rows.map(r=>`<tr>${r.map(x=>`<td>${E(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><div>${code(q.code,'Solution')}<h4 style="margin-top:22px">Time, step by step</h4><table class="tm"><tbody>${q.time.map(r=>`<tr>${r.map(x=>`<td>${E(x)}</td>`).join('')}</tr>`).join('')}</tbody></table><h4>Space</h4><p>${E(q.space)}</p></div></div></div>`).join('');
+
+$('it').innerHTML=[['Input and output','One step forward, one pass only. Reading from cin, writing to cout.'],['Forward','Forward, as many passes as you like. forward_list and the hashed containers.'],['Bidirectional','Forward and back with ++ and --. list, set, map and their multi versions.'],['Random access','Jump anywhere with it + 5. deque.'],['Contiguous (named in C++20)','Random access, and all in one memory block. array, vector, string.'],['None at all','stack, queue and priority_queue have no iterators. You cannot loop over them.']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
+$('alg').innerHTML=ops(R`#Search
+find(b, e, x)|First x in any range|n
+count(b, e, x)|How many x|n
+binary_search(b, e, x)|Is x in a sorted range?|log n
+lower_bound(b, e, x)|First item not less than x, sorted range|log n
+min_element(b, e)|Iterator to the smallest. max_element for the largest|n
+#Order
+sort(b, e)|Smallest to largest, needs random access|n log n
+sort(b, e, greater<>())|Largest to smallest|n log n
+stable_sort(b, e)|Equal items keep their old order|n log n
+nth_element(b, b+k, e)|Puts the k-th smallest in its place, average|n
+reverse(b, e)|Flip the order|n
+next_permutation(b, e)|Next arrangement|n
+#Change and total
+unique(b, e)|Drop neighbouring repeats. Sort first, then erase the tail|n
+remove(b, e, x)|Moves the others forward. Follow with v.erase(...)|n
+transform(b, e, out, f)|Apply f to each item|n
+accumulate(b, e, 0)|Sum. In <numeric>. Use 0LL for big sums|n`);
+
+const Z=[['A music app plays songs in the order they were added.',['stack','queue','set','map'],1,'First added, first played. That is FIFO.'],['An editor needs Ctrl+Z.',['queue','vector','stack','deque'],2,'The last change is undone first. That is LIFO.'],['Find how many times each word appears in a book. Order does not matter.',['unordered_map','set','priority_queue','list'],0,'Word → count is a key and a value, and with no order needed the hash is fastest.'],['A game shows the player with the highest score again and again while scores keep coming in.',['queue','priority_queue','unordered_set','array'],1,'“Always the highest next” is a heap. Reading the top is O(1), adding is O(log n).'],['Store the 7 temperatures of one week.',['list','deque','array','multiset'],2,'The size is fixed and known: 7.'],['Check whether a username is already taken.',['unordered_set','stack','vector','multimap'],0,'Only yes or no is needed, no value attached. A hash finds it in O(1) on average.'],['Print student names A to Z with their marks, and look up by name.',['unordered_map','map','queue','pair'],1,'Lookup by key plus sorted output is what the tree in map gives you.'],['Read an unknown count of numbers, then visit them by index.',['list','forward_list','set','vector'],3,'Grows at the end and reads any index in O(1).'],['Keep the last 10 messages: add new ones at the front, drop old ones from the back.',['deque','stack','vector','priority_queue'],0,'Both ends are busy, and deque is O(1) at both.'],['Given bus times, find the first bus at or after 9:40. New times are added all day.',['unordered_set','set','queue','vector'],1,'lower_bound gives “next not less than” in O(log n), and the set stays sorted after each insert.']];
+let z=0,good=0;const quiz=()=>{const[a,o]=Z[z];$('pos').textContent=`Question ${z+1} of ${Z.length}. ${good} right so far.`;$('ask').textContent=a;$('why').textContent='';$('next').hidden=true;$('opt').innerHTML=o.map((x,i)=>`<button data-i="${i}">${W(x)}</button>`).join('')};
+$('opt').onclick=e=>{const b=e.target.closest('button');if(!b||!$('next').hidden)return;const[,o,r,w]=Z[z],ok=+b.dataset.i==r;good+=ok;$('opt').children[r].classList.add('ok');if(!ok)b.classList.add('no');$('why').textContent=(ok?'Yes. ':`It is ${o[r]}. `)+w+(z==Z.length-1?` You got ${good} of ${Z.length}.`:'');$('next').hidden=false;$('next').textContent=z==Z.length-1?'Play again':'Next question'};
+$('next').onclick=()=>{z++;if(z>=Z.length){z=0;good=0}quiz()};quiz();
+if(location.hash.length>1)$(location.hash.slice(1))?.scrollIntoView();
+}</script></body></html>
